@@ -50,7 +50,7 @@ function hemicycle(n) {
  * @param {string} props.fileName file-name stem for downloads
  * @param {string} props.caption caption on the PNG and chamber/year column context
  */
-export function Hemicycle({ title, groups, sub, fileName, caption }) {
+export function Hemicycle({ title, groups, sub, fileName, caption, centerLine = false }) {
   const n = groups.reduce((s, g) => s + g.count, 0);
   const { seats, dot } = useMemo(() => hemicycle(n), [n]);
   const colors = groups.flatMap((g) => Array.from({ length: g.count }, () => g.color));
@@ -72,6 +72,9 @@ export function Hemicycle({ title, groups, sub, fileName, caption }) {
         {seats.map((p, i) => (
           <circle key={i} cx={cx + p.x * s} cy={cy - p.y * s} r={dot * s} fill={colors[i] || '#eee'} />
         ))}
+        {centerLine && (
+          <line x1={cx} x2={cx} y1={4} y2={cy - 28} stroke="#1c1a2b" strokeWidth="2" strokeDasharray="6 4" />
+        )}
         <text x={cx} y={cy - 4} textAnchor="middle" className="seat-mix-total">{n}</text>
       </svg>
       <ul className="seat-mix-legend">

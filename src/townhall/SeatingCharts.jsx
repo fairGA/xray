@@ -86,6 +86,7 @@ export default function SeatingCharts({ plans, contests, ensembles }) {
           </figcaption>
           <div className="seat-mix-row">
             <Hemicycle
+              centerLine
               title="Map design (projected lean)"
               fileName={`seating-${c.key}-${TH_YEAR}-design`}
               caption={c.info.label}
@@ -98,6 +99,7 @@ export default function SeatingCharts({ plans, contests, ensembles }) {
             />
             {c.result && (
               <Hemicycle
+              centerLine
                 title={`${TH_YEAR} result`}
                 fileName={`seating-${c.key}-${TH_YEAR}-result`}
                 caption={c.info.label}
@@ -111,6 +113,7 @@ export default function SeatingCharts({ plans, contests, ensembles }) {
             )}
             {c.neutral && (
               <Hemicycle
+              centerLine
                 title="Neutral-ensemble median (slide 29)"
                 fileName={`seating-${c.key}-${TH_YEAR}-neutral`}
                 caption={c.info.label}

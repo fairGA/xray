@@ -18,6 +18,7 @@ const SLIDES = [
   ['th-county-maps', '8–9', 'County maps'],
   ['th-seats', '11, 14', 'GA seats & definitions'],
   ['th-table-us_house', '15', 'Congress table'],
+  ['th-projected-us_house', '15b', 'Congress lean vs result'],
   ['th-votes-seats', '16', 'Votes vs seats'],
   ['th-uniform-shift', '17', 'Uniform shift'],
   ['th-curve-us_house', '18', 'Congress curve'],
@@ -62,6 +63,7 @@ export default function TownHall({ story }) {
         <CountyMaps counties={story.counties} countyVotes={story.county_votes} />
         <SeatResults contests={story.contests} />
         <DistrictTable chamber="us_house" plans={plans.us_house} contests={story.contests} effect={effects.us_house} slides={{ result: '15' }} />
+        <ProjectedVsActual chamber="us_house" plans={plans.us_house} contests={story.contests} effect={effects.us_house} slide="15b" />
         <VotesVsSeats chamberYear={story.chamber_year} statewide={story.statewide} />
         <UniformShift plans={plans} contests={story.contests} effects={effects} />
         <SeatsVotesCurve chamber="us_house" plans={plans.us_house} contests={story.contests} statewide={story.statewide} bench={story.swing_bench?.us_house} slide={18} />

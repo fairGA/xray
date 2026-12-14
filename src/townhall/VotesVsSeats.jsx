@@ -58,7 +58,7 @@ export default function VotesVsSeats({ chamberYear, statewide }) {
         <FigureTools
           name={`votes-vs-seats-${chamber}`}
           title={`${info.label}: seats by party vs statewide vote share by party`}
-          subtitle="Bars = seats won (R bottom, D top); lines = statewide vote share"
+          subtitle="Bars = seats won (D bottom, R top); lines = statewide vote share"
           data={() =>
             rows.map((r) => ({
               year: r.year,
@@ -86,10 +86,10 @@ export default function VotesVsSeats({ chamberYear, statewide }) {
           <text transform={`translate(${W - 30} ${M.top + ph / 2}) rotate(90)`} textAnchor="middle" className="axis-title">Statewide vote share (lines)</text>
           {rows.map((r, i) => (
             <g key={r.year}>
-              <rect x={xc(i) - bw / 2} y={ys(r.seatsR)} width={bw} height={ys(0) - ys(r.seatsR)} fill={PARTY.R} opacity="0.55" />
-              <rect x={xc(i) - bw / 2} y={ys(r.seatsR + r.seatsD)} width={bw} height={ys(0) - ys(r.seatsD)} fill={PARTY.D} opacity="0.55" />
-              <text x={xc(i)} y={ys(0) - 12} textAnchor="middle" className="bar-value" fill="#fff">{r.seatsR}R</text>
-              <text x={xc(i)} y={ys(r.seatsR + r.seatsD) + 22} textAnchor="middle" className="bar-value" fill="#fff">{r.seatsD}D</text>
+              <rect x={xc(i) - bw / 2} y={ys(r.seatsD)} width={bw} height={ys(0) - ys(r.seatsD)} fill={PARTY.D} opacity="0.55" />
+              <rect x={xc(i) - bw / 2} y={ys(r.seatsD + r.seatsR)} width={bw} height={ys(0) - ys(r.seatsR)} fill={PARTY.R} opacity="0.55" />
+              <text x={xc(i)} y={ys(0) - 12} textAnchor="middle" className="bar-value" fill="#fff">{r.seatsD}D</text>
+              <text x={xc(i)} y={ys(r.seatsD + r.seatsR) + 22} textAnchor="middle" className="bar-value" fill="#fff">{r.seatsR}R</text>
               <text x={xc(i)} y={H - 18} textAnchor="middle" className="axis-label">{r.year}</text>
             </g>
           ))}

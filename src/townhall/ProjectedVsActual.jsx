@@ -93,10 +93,18 @@ function CloseUp({ rows, chamber }) {
 }
 
 /**
- * Slides 21 and 30: for every contested district, the projected lean (grey
- * dot, joined into one line) and the actual 2026 result (party-coloured dot
- * above or below it). Flipped districts are ringed; competitive results sit in
- * the shaded band.
+ * Slides 21 and 30, plus the Congressional companion: for every contested
+ * district, the projected lean (grey dot) and the actual 2026 result
+ * (party-coloured dot above or below it). Flipped districts are ringed;
+ * competitive results sit in the shaded band. A chamber with few districts
+ * names all of them on the main chart and needs no close-up.
+ *
+ * @param {object} props component props
+ * @param {string} props.chamber chamber key
+ * @param {Array<object>} props.plans the chamber's plans
+ * @param {object} props.contests contests by chamber and year
+ * @param {object|null} props.effect map-change bundle for the 2023 redraw
+ * @param {number|string} props.slide deck slide number, e.g. 21 or "15b"
  */
 export default function ProjectedVsActual({ chamber, plans, contests, effect, slide }) {
   const info = chamberInfo(chamber);
@@ -119,12 +127,15 @@ export default function ProjectedVsActual({ chamber, plans, contests, effect, sl
   const n = rows.length;
   const W = 1160;
   const H = 540;
-  const M = { top: 26, right: 24, bottom: 56, left: 112 };
-  const pw = W - M.left - M.right;
-  const ph = H - M.top - M.bottom;
   const lo = Math.min(0.2, ...rows.map((r) => Math.min(r.lean, r.result))) - 0.02;
   const hi = Math.max(0.8, ...rows.map((r) => Math.max(r.lean, r.result))) + 0.02;
-  const x = (i) => M.left + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
+  // Few districts: centre each in its own slot and name every one.
+  const small = n <= 20;
+  // With every district named, leave room above the highest label for the export buttons.
+  const M = { top: small ? 60 : 26, right: 24, bottom: 56, left: 112 };
+  const pw = W - M.left - M.right;
+  const ph = H - M.top - M.bottom;
+  const x = (i) => M.left + (small ? (i + 0.5) / n : i / (n - 1)) * pw;
   const y = (v) => M.top + ph - ((v - lo) / (hi - lo)) * ph;
   const ticks = [];
   for (let t = Math.ceil(lo * 10) / 10; t <= hi + 1e-9; t += 0.1) ticks.push(Math.round(t * 10) / 10);
@@ -132,11 +143,13 @@ export default function ProjectedVsActual({ chamber, plans, contests, effect, sl
   const mean = rows.reduce((s, r) => s + r.diff, 0) / n;
   const flipped = rows.filter((r) => r.flipped);
   const competitive = rows.filter((r) => r.competitive);
-  const labelled = rows.filter((r) => r.flipped || r.competitive);
+  // With very many districts the names collide on the main chart; the close-up carries them.
+  const crowded = n > 60;
+  const labelled = small ? rows : crowded ? [] : rows.filter((r) => r.flipped || r.competitive);
   // The close-up is the unbroken stretch of the ordering that holds every named district.
   const first = rows.findIndex((r) => r.flipped || r.competitive);
   const last = rows.length - 1 - [...rows].reverse().findIndex((r) => r.flipped || r.competitive);
-  const middle = first < 0 ? [] : rows.slice(first, last + 1);
+  const middle = small || first < 0 ? [] : rows.slice(first, last + 1);
 
   return (
     <Section
@@ -173,15 +186,14 @@ export default function ProjectedVsActual({ chamber, plans, contests, effect, sl
             </g>
           ))}
           <text x={M.left + pw - 4} y={y(0.535) - 5} textAnchor="end" className="axis-label">competitive band 46.5–53.5%</text>
-          <path d={rows.map((r, i) => `${i ? 'L' : 'M'}${x(i)},${y(r.lean)}`).join('')} fill="none" stroke="#bdb7cf" strokeWidth="1.5" />
           {rows.map((r, i) => (
             <g key={r.district}>
               <line x1={x(i)} x2={x(i)} y1={y(r.lean)} y2={y(r.result)} stroke={PARTY[r.winnerParty] || '#8b87a3'} strokeWidth="1.2" opacity="0.6" />
-              <circle cx={x(i)} cy={y(r.lean)} r={n > 60 ? 2.6 : 3.6} fill="#8b87a3" />
+              <circle cx={x(i)} cy={y(r.lean)} r={crowded ? 2.6 : 3.6} fill="#8b87a3" />
               <circle
                 cx={x(i)}
                 cy={y(r.result)}
-                r={n > 60 ? 3.6 : 5}
+                r={crowded ? 3.6 : 5}
                 fill={PARTY[r.winnerParty] || '#8b87a3'}
                 stroke={r.flipped ? '#1c1a2b' : 'none'}
                 strokeWidth="2.2"
@@ -194,7 +206,7 @@ export default function ProjectedVsActual({ chamber, plans, contests, effect, sl
             const i = rows.indexOf(r);
             const above = r.result >= r.lean;
             return (
-              <text key={`l${r.district}`} x={x(i)} y={y(r.result) + (above ? -10 : 18)} textAnchor="middle" style={{ fontSize: 'calc(11px * var(--type-scale, 1))' }} fontWeight="700" fill="#4c4863">
+              <text key={`l${r.district}`} x={x(i)} y={y(r.result) + (above ? -10 : 18)} textAnchor="middle" style={{ fontSize: `calc(${small ? 14 : 11}px * var(--type-scale, 1))` }} fontWeight="700" fill="#4c4863">
                 {info.prefix}{r.district}
               </text>
             );
@@ -208,7 +220,7 @@ export default function ProjectedVsActual({ chamber, plans, contests, effect, sl
           <span className="legend-item"><i style={{ background: PARTY.D }} /> {TH_YEAR} result, D winner</span>
           <span className="legend-item"><i style={{ background: PARTY.R }} /> {TH_YEAR} result, R winner</span>
           <span className="legend-item"><i style={{ background: '#fff', border: '2px solid #1c1a2b' }} /> Flipped</span>
-          <span className="legend-hint">Labels mark flipped and competitive districts</span>
+          <span className="legend-hint">{small ? 'Every district is labelled' : crowded ? 'Districts are named in the close-up below' : 'Labels mark flipped and competitive districts'}</span>
         </div>
       </figure>
       {middle.length > 0 && <CloseUp rows={middle} chamber={chamber} />}
