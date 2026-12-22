@@ -1,23 +1,30 @@
 # Data pipeline
 
-`public/data/story.json` is committed, so the published site needs no server or
-database. It is **not** built in CI.
+The app reads one bundle, `story.json`, from the pinned FDP release on R2. It is
+built from the FDP common data model (`fdp/data/repos/main`) and is not committed
+to this repo.
 
-## Requirements
+## Rebuild and publish
 
-The `fgdp` workspace, with this repo beside `fdp/`. Python runs through `uv`.
-
-## Rebuild
-
-From the `fgdp` root:
+From the `fgdp` root, export the bundle into the FDP data tree:
 
 ```bash
-# 2026 only: reshape the RDH precinct zip (fdp/data/raw/rdh/2026/) to county rows
-uv run --project fdp python scripts/convert_2026_to_openelections_csv.py
-# canonical tables -> fdp/data/repos/main/fdga/
-uv run --project fdp python fdp/scripts/build_fdga_cdm.py
-# bundle -> public/data/story.json (fgdp root)
-uv run --project fdp python scripts/export_story_data.py
-# publish to the app
-cp public/data/story.json xray/public/data/story.json
+~/.local/bin/uv run --project fdp python scripts/export_story_data.py
+# writes fdp/data/repos/main/xray/story.json
 ```
+
+Then build and publish a release from `fdp/`. The release picks up the new bundle
+along with the rest of `repos/main`:
+
+```bash
+cd ~/codebox/fgdp/fdp
+~/.local/bin/uv run --project . python scripts/publish.py build
+~/.local/bin/uv run --project . python scripts/publish.py push --env staging --release <RID>
+~/.local/bin/uv run --project . python scripts/publish.py push --env prod --release <RID>
+```
+
+## Build the app
+
+`npm run build` runs `scripts/resolve-data.mjs`, which pins the release named in
+`latest.json` and writes `src/lib/dataIndex.json`. Commit that file if the
+pinned release changes.

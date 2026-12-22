@@ -3,7 +3,7 @@
 Source deck: `requirements/Final 2021 map evaluation v20 12192022.pdf` — 66 pages, Fair Districts GA /
 Princeton Gerrymandering Project, "Evaluating Georgia's Redistricting Proposals and Enacted Maps – 2021".
 
-App: `src/` (Vite + React), bundle `public/data/story.json` produced by `scripts/export_story_data.py`.
+App: `src/` (Vite + React), bundle `story.json` produced by `fgdp/scripts/export_story_data.py` and published to R2 in the FDP release (resolved by `scripts/resolve-data.mjs`).
 
 Legend: **present** = already in the app before this audit · **added** = built during this audit ·
 **partial** = the analysis exists but one input the deck had is not in the data platform ·
@@ -204,9 +204,9 @@ against the summary and are the two series the district-cores test needs.
 ## Re-verifying
 
 ```bash
-cd ~/codebox/fgdp/fdp && .venv/bin/python ../scripts/export_story_data.py
-cp ~/codebox/fgdp/public/data/story.json ~/codebox/fgdp/fair-districts-xray/public/data/story.json
-cd ~/codebox/fgdp/fair-districts-xray && npm run build
+cd ~/codebox/fgdp && ~/.local/bin/uv run --project fdp python scripts/export_story_data.py
+cd ~/codebox/fgdp/fdp && ~/.local/bin/uv run --project . python scripts/publish.py build   # then push staging and prod
+cd ~/codebox/fgdp/xray && npm run build   # pins the release in latest.json
 ```
 
 Then, for each chamber: 02 has two figures · 02a and 02b list all counties · 03 has four figures, the

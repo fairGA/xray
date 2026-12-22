@@ -1,10 +1,11 @@
 /**
  * Data access + small formatting/projection helpers for the FDGA X-Ray story.
- * The bundle is produced by `scripts/export_story_data.py` from the FDP
- * common data model, so the site is fully static (GitHub Pages / Modal safe).
+ * The bundle is produced by fgdp/scripts/export_story_data.py from the FDP
+ * common data model and published to R2 (see dataUrl.js), so the site is fully
+ * static (GitHub Pages / Modal safe).
  */
 
-const BUNDLE_URL = `${import.meta.env.BASE_URL}data/story.json`;
+import { dataUrl } from './dataUrl';
 
 /**
  * Chamber display names, matching the fdex (Georgia Explorer) map-plan
@@ -89,7 +90,7 @@ export function fmtGap(gapR) {
  * @returns {Promise<object>} story bundle
  */
 export async function loadStory() {
-  const res = await fetch(BUNDLE_URL);
+  const res = await fetch(dataUrl('story.json'));
   if (!res.ok) throw new Error(`Could not load story data (${res.status})`);
   const data = await res.json();
   applyConsistentNaming(data.meta);

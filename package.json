@@ -2,8 +2,8 @@
   "name": "fgdp",
   "version": "1.0.0",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "dev": "node scripts/resolve-data.mjs && vite --host 0.0.0.0",
+    "build": "node scripts/resolve-data.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

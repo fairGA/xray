@@ -6,8 +6,10 @@ workspace (separate repo).
 
 ## Data
 
-The app reads one bundle, `public/data/story.json`, built from the FDP common
-data model (`../fdp`). Coverage: general elections 2000–2026.
+The app reads one bundle, `story.json`, from the FDP release on R2. The bundle is
+built from the FDP common data model (`../fdp`). Coverage: general elections
+2000–2026. `npm run build` pins the current release (see
+`scripts/resolve-data.mjs`).
 
 Where a statewide race went to a runoff, the runoff result replaces the November
 one. The export script does this on every run from the VTD and OpenElections
@@ -18,7 +20,7 @@ elections that changed a seat's party are listed by hand in `SPECIAL_FLIPS`
 2026 results are as of 11/20/2026, from the
 [Redistricting Data Hub](https://redistrictingdatahub.org/state/georgia/#statewide).
 
-To rebuild the bundle, see [`scripts/README.md`](scripts/README.md).
+To rebuild and publish the bundle, see [`scripts/README.md`](scripts/README.md).
 
 ## Development
 
